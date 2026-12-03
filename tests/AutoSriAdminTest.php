@@ -8,6 +8,8 @@ class AutoSriAdminTest extends TestCase {
         $GLOBALS['__mock_options']   = [];
         $GLOBALS['__mock_user_meta'] = [];
         $GLOBALS['__mock_screen']    = 'plugins';
+        $GLOBALS['__mock_caps']      = null;
+        $GLOBALS['__mock_redirect']  = null;
         foreach (['auto_sri_show_pro_link', 'auto_sri_pro_url'] as $hook) {
             remove_all_filters($hook);
         }
@@ -75,14 +77,21 @@ class AutoSriAdminTest extends TestCase {
         $this->assertStringContainsString('https://zfir.lemonsqueezy.com/', end($links));
     }
 
-    public function test_legacy_notice_lists_saved_exclusions() {
+    public function test_legacy_notice_is_short_and_points_to_pro() {
         update_option('auto_sri_exclusions', "ads.example.com\nmy-dynamic-script.js\n");
         $html = $this->render(['AutoSRI', 'legacy_exclusions_notice']);
 
-        $this->assertStringContainsString('no longer applied', $html);
-        $this->assertStringContainsString('<code>ads.example.com</code>', $html);
-        $this->assertStringContainsString('<code>my-dynamic-script.js</code>', $html);
+        $this->assertStringContainsString('no longer applies the custom excluded URLs', $html);
+        $this->assertStringContainsString('still saved', $html);
+        $this->assertStringContainsString('Auto SRI Pro restores it automatically', $html);
+        $this->assertStringContainsString('href="https://zfir.lemonsqueezy.com/"', $html);
         $this->assertStringContainsString('action=auto_sri_dismiss_legacy_notice', $html);
+        $this->assertStringContainsString('notice-info', $html);
+        // Calm: no list of URLs, no warning about browsers blocking files.
+        $this->assertStringNotContainsString('<code>ads.example.com</code>', $html);
+        $this->assertStringNotContainsString('notice-warning', $html);
+        $this->assertStringNotContainsString('browsers may block', $html);
+        $this->assertSame("ads.example.com\nmy-dynamic-script.js\n", get_option('auto_sri_exclusions'), 'saved list is left in the database');
     }
 
     public function test_legacy_notice_conditions() {
@@ -91,18 +100,45 @@ class AutoSriAdminTest extends TestCase {
 
         update_option('auto_sri_exclusions', "ads.example.com");
 
-        // Other admin screens.
+        // Other admin screens, including the dashboard.
         $GLOBALS['__mock_screen'] = 'dashboard';
         $this->assertSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
-
-        // Dismissed.
-        $GLOBALS['__mock_screen'] = 'settings_page_auto-sri';
-        $GLOBALS['__mock_user_meta']['auto_sri_legacy_notice_dismissed'] = 1;
+        $GLOBALS['__mock_screen'] = 'edit-post';
         $this->assertSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
 
-        // Pro licensed.
-        $GLOBALS['__mock_user_meta'] = [];
+        // Shown on the Plugins screen and the Auto SRI page.
+        $GLOBALS['__mock_screen'] = 'plugins';
+        $this->assertNotSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
+        $GLOBALS['__mock_screen'] = 'settings_page_auto-sri';
+        $this->assertNotSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
+
+        // Hidden once Pro is licensed.
         add_filter('auto_sri_show_pro_link', '__return_false');
         $this->assertSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
+    }
+
+    public function test_legacy_notice_requires_manage_options() {
+        update_option('auto_sri_exclusions', 'ads.example.com');
+        $GLOBALS['__mock_caps'] = ['edit_posts'];
+        $this->assertSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
+    }
+
+    public function test_dismissing_the_notice_persists_per_user() {
+        update_option('auto_sri_exclusions', 'ads.example.com');
+        $this->assertNotSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
+
+        AutoSRI::dismiss_legacy_notice();
+
+        $this->assertSame(1, $GLOBALS['__mock_user_meta']['auto_sri_legacy_notice_dismissed']);
+        $this->assertSame('https://example.com/wp-admin/plugins.php', $GLOBALS['__mock_redirect']);
+        $this->assertSame('', trim($this->render(['AutoSRI', 'legacy_exclusions_notice'])));
+        $this->assertSame('ads.example.com', get_option('auto_sri_exclusions'), 'dismissal does not delete the saved list');
+    }
+
+    public function test_dismiss_requires_manage_options() {
+        $GLOBALS['__mock_caps'] = ['edit_posts'];
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('wp_die:403');
+        AutoSRI::dismiss_legacy_notice();
     }
 }

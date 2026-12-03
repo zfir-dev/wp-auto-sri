@@ -153,7 +153,37 @@ if (!function_exists('get_admin_page_title')) {
 }
 
 if (!function_exists('current_user_can')) {
-    function current_user_can($capability) { return true; }
+    function current_user_can($capability) {
+        $caps = $GLOBALS['__mock_caps'] ?? null;
+        if (is_array($caps)) {
+            return in_array($capability, $caps, true);
+        }
+        return true;
+    }
+}
+if (!function_exists('update_user_meta')) {
+    function update_user_meta($user_id, $key, $value, $prev = '') {
+        $GLOBALS['__mock_user_meta'][$key] = $value;
+        return true;
+    }
+}
+if (!function_exists('check_admin_referer')) {
+    function check_admin_referer($action = -1, $query_arg = '_wpnonce') { return 1; }
+}
+if (!function_exists('wp_die')) {
+    function wp_die($message = '', $title = '', $args = []) {
+        $code = is_array($args) ? ($args['response'] ?? $title) : $title;
+        throw new RuntimeException('wp_die:' . (is_numeric($code) ? $code : '0') . ':' . (is_string($message) ? $message : ''));
+    }
+}
+if (!function_exists('wp_get_referer')) {
+    function wp_get_referer() { return $GLOBALS['__mock_referer'] ?? false; }
+}
+if (!function_exists('wp_safe_redirect')) {
+    function wp_safe_redirect($location, $status = 302, $x = 'WordPress') {
+        $GLOBALS['__mock_redirect'] = $location;
+        return true;
+    }
 }
 
 if (!function_exists('esc_html')) {

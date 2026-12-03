@@ -363,9 +363,10 @@ class AutoSRI {
     }
 
     /**
-     * Dismissible notice, on the Plugins screen and this plugin's settings page only,
-     * for sites whose saved exclusions are no longer applied. Not shown while
-     * Auto SRI Pro is licensed (it applies them).
+     * Short, dismissible notice on the Plugins screen and the Auto SRI page only.
+     * Shown to administrators who still have a saved exclusions list from before 2.4.
+     * Hidden once dismissed (per user) or while Auto SRI Pro is licensed (it imports the list).
+     * The saved option is never deleted.
      */
     public static function legacy_exclusions_notice() {
         if (!current_user_can('manage_options') || !self::show_pro_ads()) {
@@ -375,35 +376,25 @@ class AutoSRI {
         if (!$screen || !in_array($screen->id, ['plugins', 'settings_page_auto-sri'], true)) {
             return;
         }
-        $legacy = self::get_legacy_exclusions();
-        if (!$legacy || get_user_meta(get_current_user_id(), 'auto_sri_legacy_notice_dismissed', true)) {
+        if (!self::get_legacy_exclusions() || get_user_meta(get_current_user_id(), 'auto_sri_legacy_notice_dismissed', true)) {
             return;
         }
 
         $dismiss_url = wp_nonce_url(admin_url('admin-post.php?action=auto_sri_dismiss_legacy_notice'), 'auto_sri_dismiss_legacy_notice');
         ?>
-        <div class="notice notice-warning">
-            <p><strong><?php esc_html_e('Auto SRI: your custom excluded URLs are no longer applied.', 'auto-sri'); ?></strong></p>
-            <p><?php esc_html_e('Since version 2.4, custom URL exclusions are part of Auto SRI Pro. Your saved list is kept, and Auto SRI Pro picks it up automatically:', 'auto-sri'); ?></p>
-            <ul style="list-style: disc; padding-left: 20px;">
-                <?php foreach (array_slice($legacy, 0, 20) as $line) : ?>
-                    <li><code><?php echo esc_html($line); ?></code></li>
-                <?php endforeach; ?>
-                <?php if (count($legacy) > 20) : ?>
-                    <li><?php echo esc_html(sprintf(__('and %d more', 'auto-sri'), count($legacy) - 20)); ?></li>
-                <?php endif; ?>
-            </ul>
-            <p><?php esc_html_e('Without Pro, these files get integrity hashes again. If one of them changes on every request, browsers may block it. Developers can keep excluding them with the auto_sri_excluded_urls filter.', 'auto-sri'); ?></p>
+        <div class="notice notice-info">
             <p>
-                <a class="button button-primary" href="<?php echo esc_url(self::get_pro_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get Auto SRI Pro', 'auto-sri'); ?></a>
-                <a class="button" href="<?php echo esc_url($dismiss_url); ?>"><?php esc_html_e('Dismiss', 'auto-sri'); ?></a>
+                <?php esc_html_e('Auto SRI no longer applies the custom excluded URLs you saved in earlier versions. Your list is still saved, and Auto SRI Pro restores it automatically.', 'auto-sri'); ?>
+                <a href="<?php echo esc_url(self::get_pro_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Auto SRI Pro', 'auto-sri'); ?></a>
+                &middot;
+                <a href="<?php echo esc_url($dismiss_url); ?>"><?php esc_html_e('Dismiss', 'auto-sri'); ?></a>
             </p>
         </div>
         <?php
     }
 
     /**
-     * Remember that the current user dismissed the legacy exclusions notice.
+     * Remember that the current user dismissed the saved-exclusions notice.
      */
     public static function dismiss_legacy_notice() {
         if (!current_user_can('manage_options')) {
@@ -414,6 +405,9 @@ class AutoSRI {
         update_user_meta(get_current_user_id(), 'auto_sri_legacy_notice_dismissed', 1);
 
         wp_safe_redirect(wp_get_referer() ? wp_get_referer() : admin_url('plugins.php'));
+        if (defined('PHPUNIT_RUNNING') && PHPUNIT_RUNNING) {
+            return;
+        }
         exit;
     }
 
