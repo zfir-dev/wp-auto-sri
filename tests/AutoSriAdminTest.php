@@ -55,7 +55,7 @@ class AutoSriAdminTest extends TestCase {
         foreach (['All the settings', 'Switches', 'Custom URLs', 'Scheduled re-checks and email alerts', 'Asset manager', 'Hash algorithm choice', 'WP-CLI commands'] as $feature) {
             $this->assertStringContainsString($feature, $html);
         }
-        $this->assertStringContainsString('href="https://zfir.lemonsqueezy.com/"', $html);
+        $this->assertStringContainsString('href="https://zfir.lemonsqueezy.com/checkout/buy/31a49b4a-5e48-447a-b78f-1b4b30069a76"', $html);
         $this->assertStringContainsString('Get Auto SRI Pro', $html);
         $this->assertStringContainsString('not available in the free plugin', $html, 'teaser is labelled as marketing');
         $this->assertStringContainsString('action=auto_sri_dismiss_pro_link', $html);
@@ -85,7 +85,7 @@ class AutoSriAdminTest extends TestCase {
 
         $this->assertStringContainsString('About', $links[0]);
         $this->assertStringContainsString('Upgrade to Pro', end($links));
-        $this->assertStringContainsString('https://zfir.lemonsqueezy.com/', end($links));
+        $this->assertStringContainsString('https://zfir.lemonsqueezy.com/checkout/buy/31a49b4a-5e48-447a-b78f-1b4b30069a76', end($links));
     }
 
     public function test_legacy_notice_is_short_and_points_to_pro() {
@@ -95,7 +95,7 @@ class AutoSriAdminTest extends TestCase {
         $this->assertStringContainsString('no longer applies the custom excluded URLs', $html);
         $this->assertStringContainsString('still saved', $html);
         $this->assertStringContainsString('Auto SRI Pro restores it automatically', $html);
-        $this->assertStringContainsString('href="https://zfir.lemonsqueezy.com/"', $html);
+        $this->assertStringContainsString('href="https://zfir.lemonsqueezy.com/checkout/buy/31a49b4a-5e48-447a-b78f-1b4b30069a76"', $html);
         $this->assertStringContainsString('action=auto_sri_dismiss_legacy_notice', $html);
         $this->assertStringContainsString('notice-info', $html);
         // Calm: no list of URLs, no warning about browsers blocking files.
