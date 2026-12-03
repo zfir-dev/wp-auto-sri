@@ -88,6 +88,7 @@ Only to fetch the external scripts and stylesheets already loaded on your site, 
 * Cached hashes are recomputed if the hash algorithm changes
 * Added an Auto SRI Pro card on the info page and an "Upgrade to Pro" link in the plugin list, both hidden once Pro is active
 * Tested up to WordPress 7.1
+* Removed the PayPal donation block from the About page
 
 
 = 2.3 =
