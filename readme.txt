@@ -82,7 +82,7 @@ For excluded domains, you should whitelist them in your CSP.
 == Changelog ==
 
 = 2.4 =
-* Auto SRI no longer has settings. The "Excluded URLs" textarea is removed, and the list saved there is no longer applied by the free plugin. The saved list stays in the database: Auto SRI Pro imports it automatically, and sites that had one see a dismissible notice listing it
+* Auto SRI no longer has settings. The "Excluded URLs" textarea is removed, and the list saved there is no longer applied by the free plugin. The saved list stays in the database and Auto SRI Pro imports it automatically. Administrators who had a saved list see a short, dismissible notice on the Plugins screen and the Auto SRI page only
 * The settings page is now a short info page (Settings → Auto SRI); the plugin row link reads "About"
 * Built-in exclusions are now one case-insensitive list
 * Added filters so developers and add-ons can change every default: `auto_sri_enabled`, `auto_sri_rewrite_html`, `auto_sri_hash_algorithm`, `auto_sri_builtin_exclusions`, `auto_sri_excluded_urls`, `auto_sri_is_excluded`, `auto_sri_pre_get_hash`, and the `auto_sri_hash_computed` action
