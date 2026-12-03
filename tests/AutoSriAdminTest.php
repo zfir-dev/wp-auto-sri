@@ -37,6 +37,17 @@ class AutoSriAdminTest extends TestCase {
         $this->assertStringContainsString('Google reCAPTCHA', $html);
     }
 
+
+    public function test_settings_page_has_no_donation_block() {
+        $html = $this->render(['AutoSRI', 'settings_page_html']);
+
+        $this->assertStringNotContainsString('paypal.com', $html);
+        $this->assertStringNotContainsString('K3VU2WF5GXRSS', $html);
+        $this->assertStringNotContainsString('Help keep Auto SRI free', $html);
+        $this->assertStringNotContainsString('$5', $html);
+        $this->assertStringNotContainsString('contribution', $html);
+    }
+
     public function test_settings_page_advertises_pro() {
         $html = $this->render(['AutoSRI', 'settings_page_html']);
 
