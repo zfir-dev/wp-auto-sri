@@ -43,6 +43,7 @@ rsync -av --delete \
   --exclude='assets' \
   --exclude='wp-tests-config.php' \
   --exclude='zip.sh' \
+  --exclude='composer.lock' \
   --exclude='release.sh' \
   . ../auto-sri/trunk/
 
