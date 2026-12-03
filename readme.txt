@@ -2,7 +2,7 @@
 Contributors: Zafir Sk Heerah
 Tags: security, sri, integrity, csp, performance
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 7.1
 Stable tag: 2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,6 +16,8 @@ Automatically adds Subresource Integrity (SRI) to external scripts/styles and sa
 This improves security, protects against tampering, and enables strict Content Security Policy (CSP) setups.
 
 Auto SRI has **no settings**. Activate it and it works, with fixed, safe defaults.
+
+To compute an integrity hash, the plugin downloads each external script or stylesheet **once** (the same URL already used on your pages) and stores the hash in the WordPress options table. It does not send data to any third-party service of its own.
 
 ### Features
 
@@ -35,9 +37,9 @@ Auto SRI has **no settings**. Activate it and it works, with fixed, safe default
 
 The providers above serve content that changes on every request, so an integrity hash would make browsers block them. Skipping them prevents CORS failures, integrity mismatch blocking, broken reCAPTCHA, missing Google Fonts and layout shifts.
 
-### Auto SRI Pro (optional)
+### Auto SRI Pro (optional, sold separately)
 
-All settings live in the optional, paid Auto SRI Pro add-on: custom URLs to exclude, hash algorithm choice (SHA-256/384/512), switches for HTML rewriting and the built-in exclusions, scheduled re-checks with email alerts when a CDN file changes, an asset manager and WP-CLI commands. Auto SRI keeps working fully without it.
+Auto SRI is complete on its own. Auto SRI Pro is a separate, paid add-on (not hosted on WordPress.org) if you want settings and extra tools: custom URLs to exclude, hash algorithm choice (SHA-256/384/512), switches for HTML rewriting and the built-in exclusions, scheduled re-checks with email alerts when a CDN file changes, an asset manager and WP-CLI commands. Nothing in the free plugin is locked or disabled without it.
 
 ### For developers
 
@@ -45,21 +47,17 @@ Every default can be changed in code with filters: `auto_sri_enabled`, `auto_sri
 
 == Installation ==
 
-1. Upload the plugin to `/wp-content/plugins/auto-sri`
+1. Upload the plugin to `/wp-content/plugins/auto-sri`, or install it from Plugins → Add New.
+2. Activate Auto SRI through the Plugins menu in WordPress.
+3. There is nothing to configure. Visit a front-end page that loads an external script or stylesheet and view the page source: those tags should include `integrity` and `crossorigin="anonymous"` attributes.
+
 == Frequently Asked Questions ==
 
 = Does this plugin apply SRI in the WordPress admin panel? =
 No. The plugin automatically skips the WordPress admin panel (wp-admin) to prevent any conflicts with admin scripts and ensure smooth backend operation.
 
-= Why are some scripts not receiving SRI? =  
-Scripts from Google reCAPTCHA, Google Fonts, WordPress.com widgets, and other dynamic sources cannot support SRI because their content changes on every request.
-
-This plugin intelligently detects those sources and safely skips them.
-
-= Why are some scripts not receiving SRI? =  
-Scripts from Google reCAPTCHA, Google Fonts, wsimg, ywxi, and other dynamic sources cannot support SRI because their content changes on every request.
-
-This plugin intelligently detects those sources and safely skips them.
+= Why are some scripts not receiving SRI? =
+Scripts from Google reCAPTCHA, Google Fonts, WordPress.com widgets, and other dynamic sources cannot support SRI because their content changes on every request. This plugin detects those sources and skips them.
 
 = How do I exclude my own scripts or domains? =
 Since version 2.4 Auto SRI has no settings; the Custom URLs setting is part of the optional Auto SRI Pro add-on. Developers can also exclude URLs in code:
@@ -74,10 +72,11 @@ No. SRI hashes are computed once and stored in the WordPress options table.
 = Does this break Elementor or CookieYes? =  
 No. This plugin is fully compatible and tested against common dynamic script loaders.
 
-= Does this plugin help with CSP? =  
-Yes — it allows you to safely enforce:
+= Does this plugin help with CSP? =
+Yes. Adding integrity hashes to external scripts and stylesheets is a prerequisite for a strict Content Security Policy. Domains this plugin skips (such as Google Fonts or reCAPTCHA) should still be allowed in your CSP if you use them.
 
-For excluded domains, you should whitelist them in your CSP.
+= Does Auto SRI contact any remote servers? =
+Only to fetch the external scripts and stylesheets already loaded on your site, once each, so it can compute their SRI hashes. Those requests go to the same URLs as your visitors. The plugin does not phone home or use a third-party API.
 
 == Changelog ==
 
@@ -88,6 +87,8 @@ For excluded domains, you should whitelist them in your CSP.
 * Added filters so developers and add-ons can change every default: `auto_sri_enabled`, `auto_sri_rewrite_html`, `auto_sri_hash_algorithm`, `auto_sri_builtin_exclusions`, `auto_sri_excluded_urls`, `auto_sri_is_excluded`, `auto_sri_pre_get_hash`, and the `auto_sri_hash_computed` action
 * Cached hashes are recomputed if the hash algorithm changes
 * Added an Auto SRI Pro card on the info page and an "Upgrade to Pro" link in the plugin list, both hidden once Pro is active
+* Tested up to WordPress 7.1
+
 
 = 2.3 =
 * Version bump to 2.3
