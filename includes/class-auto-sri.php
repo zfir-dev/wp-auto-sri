@@ -413,7 +413,7 @@ class AutoSRI {
      * Where "Get Pro" links point.
      */
     public static function get_pro_url() {
-        return (string) apply_filters('auto_sri_pro_url', 'https://zfir.lemonsqueezy.com/');
+        return (string) apply_filters('auto_sri_pro_url', 'https://zfir.lemonsqueezy.com/checkout/buy/31a49b4a-5e48-447a-b78f-1b4b30069a76');
     }
 
     /**
