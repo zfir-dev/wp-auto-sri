@@ -41,6 +41,7 @@ rsync -a --delete \
   --exclude='assets/' \
   --exclude='wp-tests-config.php' \
   --exclude='zip.sh' \
+  --exclude='composer.lock' \
   --exclude='release.sh' \
   --exclude='.*' \
   "$ROOT"/ "$STAGE/auto-sri/"
