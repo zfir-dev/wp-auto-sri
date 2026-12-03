@@ -3,7 +3,7 @@ Contributors: Zafir Sk Heerah
 Tags: security, sri, integrity, csp, performance
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 2.4
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ Only to fetch the external scripts and stylesheets already loaded on your site, 
 
 == Changelog ==
 
+= 2.4.1 =
+* Get Pro link now points to the live checkout
+
 = 2.4 =
 * Auto SRI no longer has settings. The "Excluded URLs" textarea is removed, and the list saved there is no longer applied by the free plugin. The saved list stays in the database and Auto SRI Pro imports it automatically. Administrators who had a saved list see a short, dismissible notice on the Plugins screen and the Auto SRI page only
 * The settings page is now a short info page (Settings → Auto SRI); the plugin row link reads "About"
@@ -146,6 +149,9 @@ Only to fetch the external scripts and stylesheets already loaded on your site, 
 * Stable, safe version for production use
 
 == Upgrade Notice ==
+
+= 2.4.1 =
+The Get Pro link now points to the live Auto SRI Pro checkout.
 
 = 2.4 =
 Settings have moved to Auto SRI Pro. If you saved custom excluded URLs, the free plugin stops applying them after this update and those files get integrity hashes again. Your list is kept, and Auto SRI Pro imports it automatically. Developers can use the auto_sri_excluded_urls filter instead. Built-in exclusions are unchanged.
